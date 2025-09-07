@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockAI Pro - Portfolio Management</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #1a1f2e;
+            --bg-card: #252b3d;
+            --accent-primary: #00d4ff;
+            --accent-secondary: #7c3aed;
+            --accent-success: #10b981;
+            --accent-danger: #ef4444;
+            --accent-warning: #f59e0b;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(124, 58, 237, 0.1) 0%, transparent 50%);
+        }
+
+        .navbar {
+            background: rgba(26, 31, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent-primary);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .portfolio-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .summary-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+            text-align: center;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .summary-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .summary-value {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-change {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .positive { color: var(--accent-success); }
+        .negative { color: var(--accent-danger); }
+        .neutral { color: var(--accent-warning); }
+
+        .portfolio-actions {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .actions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 0.75rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-btn:hover {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            transform: translateY(-2px);
+        }
+
+        .action-btn.primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-color: transparent;
+        }
+
+        .portfolio-main {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .holdings-section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .filter-tab {
+            padding: 0.5rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+        }
+
+        .filter-tab.active, .filter-tab:hover {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        .holdings-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .holdings-table th,
+        .holdings-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .holdings-table th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .holdings-table tr {
+            transition: all 0.3s ease;
+        }
+
+        .holdings-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .stock-cell {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stock-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.875rem;
+        }
+
+        .stock-info h4 {
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .stock-info span {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .price-cell {
+            font-weight: 600;
+        }
+
+        .change-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .change-positive {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-success);
+        }
+
+        .change-negative {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-danger);
+        }
+
+        .allocation-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .allocation-bar {
+            flex: 1;
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .allocation-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            transition: width 0.3s ease;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-container {
+            height: 250px;
+            position: relative;
+        }
+
+        .performance-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .performance-item:last-child {
+            border-bottom: none;
+        }
+
+        .performance-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .performance-value {
+            font-weight: 600;
+        }
+
+        .trade-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: var(--bg-card);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .trade-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .trade-type {
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .trade-buy {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-success);
+        }
+
+        .trade-sell {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-danger);
+        }
+
+        .trade-details h5 {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .trade-details span {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .trade-amount {
+            text-align: right;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .portfolio-main {
+                grid-template-columns: 1fr;
+            }
+            
+            .portfolio-summary {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .action-buttons {
+                justify-content: center;
+            }
+            
+            .holdings-table {
+                font-size: 0.875rem;
+            }
+            
+            .holdings-table th,
+            .holdings-table td {
+                padding: 0.75rem 0.5rem;
+            }
+            
+            .hero-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i> StockAI Pro
+            </div>
+            <div class="nav-links">
+                <a href="http://127.0.0.1:5500/ai-ml/templates/index.html" class="nav-link">Dashboard</a>
+                <a href="http://127.0.0.1:5500/ai-ml/templates/portfolio.html" class="nav-link active">Portfolio</a>
+                <a href="http://127.0.0.1:5500/ai-ml/templates/watchlist.html" class="nav-link">Watchlist</a>
+                <a href="http://127.0.0.1:5500/ai-ml/templates/analytics.html" class="nav-link">Analytics</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero-section">
+            <h1 class="hero-title">Portfolio Management</h1>
+            <p class="hero-subtitle">Advanced portfolio tracking with AI-powered insights, risk analysis, and intelligent rebalancing recommendations</p>
+        </div>
+
+        <div class="portfolio-summary">
+            <div class="summary-card">
+                <div class="summary-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <div class="summary-value" id="totalValue">$247,856</div>
+                <div class="summary-label">Total Portfolio Value</div>
+                <div class="summary-change positive" id="totalChange">+$12,453 (+5.28%)</div>
+            </div>
+            
+            <div class="summary-card">
+                <div class="summary-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="summary-value positive" id="dayReturn">+$3,247</div>
+                <div class="summary-label">Today's Return</div>
+                <div class="summary-change positive" id="dayReturnPercent">+1.33%</div>
+            </div>
+            
+            <div class="summary-card">
+                <div class="summary-icon">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div class="summary-value" id="totalPositions">12</div>
+                <div class="summary-label">Total Positions</div>
+                <div class="summary-change neutral" id="activePositions">8 Active</div>
+            </div>
+            
+            <div class="summary-card">
+                <div class="summary-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="summary-value neutral" id="riskScore">6.8</div>
+                <div class="summary-label">Risk Score</div>
+                <div class="summary-change neutral" id="riskLevel">Moderate</div>
+            </div>
+        </div>
+
+        <div class="portfolio-actions">
+            <div class="actions-header">
+                <h3>Quick Actions</h3>
+                <div class="action-buttons">
+                    <button class="action-btn primary" onclick="showTradeModal('buy')">
+                        <i class="fas fa-plus"></i>
+                        Buy Stock
+                    </button>
+                    <button class="action-btn" onclick="showRebalanceModal()">
+                        <i class="fas fa-balance-scale"></i>
+                        Rebalance
+                    </button>
+                    <button class="action-btn" onclick="exportPortfolio()">
+                        <i class="fas fa-download"></i>
+                        Export
+                    </button>
+                    <button class="action-btn" onclick="showAnalysisModal()">
+                        <i class="fas fa-brain"></i>
+                        AI Analysis
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="portfolio-main">
+            <div class="holdings-section">
+                <div class="section-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-briefcase"></i>
+                        Holdings
+                    </h2>
+                    <div class="filter-tabs">
+                        <button class="filter-tab active" onclick="filterHoldings('all')">All</button>
+                        <button class="filter-tab" onclick="filterHoldings('stocks')">Stocks</button>
+                        <button class="filter-tab" onclick="filterHoldings('etf')">ETFs</button>
+                        <button class="filter-tab" onclick="filterHoldings('crypto')">Crypto</button>
+                    </div>
+                </div>
+
+                <div class="loading" id="loadingHoldings">
+                    <div class="spinner"></div>
+                    <p>Loading portfolio data...</p>
+                </div>
+
+                <table class="holdings-table" id="holdingsTable">
+                    <thead>
+                        <tr>
+                            <th>Asset</th>
+                            <th>Quantity</th>
+                            <th>Price</th>
+                            <th>Market Value</th>
+                            <th>Day Change</th>
+                            <th>Total Return</th>
+                            <th>Allocation</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="holdingsTableBody">
+                        <!-- Holdings will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="sidebar">
+                <div class="card">
+                    <h3 class="card-title">
+                        <i class="fas fa-pie-chart"></i>
+                        Asset Allocation
+                    </h3>
+                    <div class="chart-container">
+                        <canvas id="allocationChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">
+                        <i class="fas fa-chart-area"></i>
+                        Performance Metrics
+                    </h3>
+                    <div id="performanceMetrics">
+                        <!-- Performance data will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">
+                        <i class="fas fa-history"></i>
+                        Recent Trades
+                    </h3>
+                    <div id="recentTrades">
+                        <!-- Recent trades will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Trade Modal -->
+    <div class="modal" id="tradeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="tradeModalTitle">Buy Stock</h3>
+                <button class="close-btn" onclick="closeModal('tradeModal')">&times;</button>
+            </div>
+            <form id="tradeForm" onsubmit="submitTrade(event)">
+                <div class="form-group">
+                    <label class="form-label">Stock Symbol</label>
+                    <input type="text" id="tradeSymbol" class="form-input" placeholder="AAPL" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Quantity</label>
+                    <input type="number" id="tradeQuantity" class="form-input" placeholder="100" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Order Type</label>
+                    <select id="orderType" class="form-input">
+                        <option value="market">Market Order</option>
+                        <option value="limit">Limit Order</option>
+                        <option value="stop">Stop Order</option>
+                    </select>
+                </div>
+                <div class="form-group" id="limitPriceGroup" style="display: none;">
+                    <label class="form-label">Limit Price</label>
+                    <input type="number" id="limitPrice" class="form-input" step="0.01" placeholder="175.00">
+                </div>
+                <button type="submit" class="action-btn primary" style="width: 100%;">
+                    <i class="fas fa-check"></i>
+                    Execute Trade
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Mock portfolio data
+        let portfolioData = [
+            {
+                symbol: 'AAPL',
+                name: 'Apple Inc.',
+                type: 'stock',
+                quantity: 150,
+                avgCost: 165.30,
+                currentPrice: 175.43,
+                marketValue: 26314.50,
+                dayChange: 2.14,
+                totalReturn: 6.13,
+                allocation: 10.6
+            },
+            {
+                symbol: 'MSFT',
+                name: 'Microsoft Corp.',
+                type: 'stock',
+                quantity: 85,
+                avgCost: 350.20,
+                currentPrice: 378.92,
+                marketValue: 32208.20,
+                dayChange: 0.87,
+                totalReturn: 8.20,
+                allocation: 13.0
+            },
+            {
+                symbol: 'GOOGL',
+                name: 'Alphabet Inc.',
+                type: 'stock',
+                quantity: 200,
+                avgCost: 128.50,
+                currentPrice: 134.56,
+                marketValue: 26912.00,
+                dayChange: 1.45,
+                totalReturn: 4.71,
+                allocation: 10.9
+            },
+            {
+                symbol: 'TSLA',
+                name: 'Tesla Inc.',
+                type: 'stock',
+                quantity: 120,
+                avgCost: 255.80,
+                currentPrice: 245.67,
+                marketValue: 29480.40,
+                dayChange: -1.23,
+                totalReturn: -3.96,
+                allocation: 11.9
+            },
+            {
+                symbol: 'AMZN',
+                name: 'Amazon.com Inc.',
+                type: 'stock',
+                quantity: 180,
+                avgCost: 135.60,
+                currentPrice: 142.83,
+                marketValue: 25709.40,
+                dayChange: -0.92,
+                totalReturn: 5.33,
+                allocation: 10.4
+            },
+            {
+                symbol: 'SPY',
+                name: 'SPDR S&P 500 ETF',
+                type: 'etf',
+                quantity: 300,
+                avgCost: 420.15,
+                currentPrice: 456.78,
+                marketValue: 137034.00,
+                dayChange: 1.24,
+                totalReturn: 8.72,
+                allocation: 55.3
+            }
+        ];
+
+        let currentFilter = 'all';
+
+        function renderHoldings() {
+            const tbody = document.getElementById('holdingsTableBody');
+            const filteredData = filterData();
+            
+            tbody.innerHTML = filteredData.map(holding => `
+                <tr data-type="${holding.type}">
+                    <td>
+                        <div class="stock-cell">
+                            <div class="stock-logo">${holding.symbol.charAt(0)}</div>
+                            <div class="stock-info">
+                                <h4>${holding.symbol}</h4>
+                                <span>${holding.name}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${holding.quantity.toLocaleString()}</td>
+                    <td class="price-cell">$${holding.currentPrice.toFixed(2)}</td>
+                    <td class="price-cell">$${holding.marketValue.toLocaleString('en-US', {minimumFractionDigits: 2})}</td>
+                    <td>
+                        <div class="change-badge ${holding.dayChange >= 0 ? 'change-positive' : 'change-negative'}">
+                            <i class="fas ${holding.dayChange >= 0 ? 'fa-arrow-up' : 'fa-arrow-down'}"></i>
+                            ${holding.dayChange >= 0 ? '+' : ''}${holding.dayChange.toFixed(2)}%
+                        </div>
+                    </td>
+                    <td>
+                        <span class="${holding.totalReturn >= 0 ? 'positive' : 'negative'}">
+                            ${holding.totalReturn >= 0 ? '+' : ''}${holding.totalReturn.toFixed(2)}%
+                        </span>
+                    </td>
+                    <td>
+                        <div class="allocation-cell">
+                            <div class="allocation-bar">
+                                <div class="allocation-fill" style="width: ${(holding.allocation / 60) * 100}%"></div>
+                            </div>
+                            <span>${holding.allocation.toFixed(1)}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn" onclick="showTradeModal('sell', '${holding.symbol}')" title="Sell">
+                                <i class="fas fa-minus"></i>
+                            </button>
+                            <button class="action-btn" onclick="viewHoldingDetails('${holding.symbol}')" title="Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterData() {
+            switch(currentFilter) {
+                case 'stocks':
+                    return portfolioData.filter(holding => holding.type === 'stock');
+                case 'etf':
+                    return portfolioData.filter(holding => holding.type === 'etf');
+                case 'crypto':
+                    return portfolioData.filter(holding => holding.type === 'crypto');
+                default:
+                    return portfolioData;
+            }
+        }
+
+        function filterHoldings(filter) {
+            currentFilter = filter;
+            
+            // Update filter tabs
+            document.querySelectorAll('.filter-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            renderHoldings();
+        }
+
+        function renderPerformanceMetrics() {
+            const container = document.getElementById('performanceMetrics');
+            const metrics = [
+                { label: '1 Day Return', value: '+1.33%', class: 'positive' },
+                { label: '1 Week Return', value: '+3.24%', class: 'positive' },
+                { label: '1 Month Return', value: '+8.76%', class: 'positive' },
+                { label: '3 Month Return', value: '+15.42%', class: 'positive' },
+                { label: 'YTD Return', value: '+22.87%', class: 'positive' },
+                { label: 'Annual Return', value: '+18.94%', class: 'positive' },
+                { label: 'Sharpe Ratio', value: '1.67', class: 'positive' },
+                { label: 'Max Drawdown', value: '-8.23%', class: 'negative' }
+            ];
+            
+            container.innerHTML = metrics.map(metric => `
+                <div class="performance-item">
+                    <span class="performance-label">${metric.label}</span>
+                    <span class="performance-value ${metric.class}">${metric.value}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderRecentTrades() {
+            const container = document.getElementById('recentTrades');
+            const trades = [
+                { type: 'buy', symbol: 'AAPL', quantity: 50, price: 175.43, date: '2 hours ago' },
+                { type: 'sell', symbol: 'TSLA', quantity: 25, price: 248.92, date: '1 day ago' },
+                { type: 'buy', symbol: 'MSFT', quantity: 30, price: 376.45, date: '2 days ago' },
+                { type: 'buy', symbol: 'SPY', quantity: 100, price: 454.23, date: '3 days ago' }
+            ];
+            
+            container.innerHTML = trades.map(trade => `
+                <div class="trade-item">
+                    <div class="trade-info">
+                        <span class="trade-type trade-${trade.type}">${trade.type}</span>
+                        <div class="trade-details">
+                            <h5>${trade.symbol}</h5>
+                            <span>${trade.quantity} shares @ ${trade.price}</span>
+                        </div>
+                    </div>
+                    <div class="trade-amount">
+                        <div class="price-cell">${(trade.quantity * trade.price).toLocaleString()}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-secondary);">${trade.date}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function createAllocationChart() {
+            const ctx = document.getElementById('allocationChart').getContext('2d');
+            
+            const stockData = portfolioData.filter(h => h.type === 'stock');
+            const etfData = portfolioData.filter(h => h.type === 'etf');
+            
+            const stockAllocation = stockData.reduce((sum, stock) => sum + stock.allocation, 0);
+            const etfAllocation = etfData.reduce((sum, etf) => sum + etf.allocation, 0);
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Stocks', 'ETFs', 'Cash'],
+                    datasets: [{
+                        data: [stockAllocation, etfAllocation, 100 - stockAllocation - etfAllocation],
+                        backgroundColor: [
+                            'var(--accent-primary)',
+                            'var(--accent-secondary)',
+                            'var(--accent-warning)'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#94a3b8',
+                                font: {
+                                    size: 12
+                                },
+                                padding: 20
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function showTradeModal(type, symbol = '') {
+            const modal = document.getElementById('tradeModal');
+            const title = document.getElementById('tradeModalTitle');
+            const symbolInput = document.getElementById('tradeSymbol');
+            
+            title.textContent = type === 'buy' ? 'Buy Stock' : 'Sell Stock';
+            symbolInput.value = symbol;
+            
+            modal.classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        function submitTrade(event) {
+            event.preventDefault();
+            
+            const symbol = document.getElementById('tradeSymbol').value.toUpperCase();
+            const quantity = parseInt(document.getElementById('tradeQuantity').value);
+            const orderType = document.getElementById('orderType').value;
+            
+            // Simulate trade execution
+            setTimeout(() => {
+                alert(`Trade executed: ${quantity} shares of ${symbol}`);
+                closeModal('tradeModal');
+                document.getElementById('tradeForm').reset();
+                
+                // Add to recent trades and refresh data
+                updatePortfolioAfterTrade(symbol, quantity);
+            }, 1000);
+        }
+
+        function updatePortfolioAfterTrade(symbol, quantity) {
+            // Simulate portfolio update
+            const existing = portfolioData.find(holding => holding.symbol === symbol);
+            if (existing) {
+                existing.quantity += quantity;
+                existing.marketValue = existing.quantity * existing.currentPrice;
+            }
+            
+            renderHoldings();
+            renderRecentTrades();
+            updateSummaryCards();
+        }
+
+        function updateSummaryCards() {
+            const totalValue = portfolioData.reduce((sum, holding) => sum + holding.marketValue, 0);
+            const totalChange = totalValue * 0.0528; // 5.28% example
+            const dayReturn = totalValue * 0.0133; // 1.33% example
+            
+            document.getElementById('totalValue').textContent = `${totalValue.toLocaleString()}`;
+            document.getElementById('totalChange').textContent = `+${totalChange.toLocaleString()} (+5.28%)`;
+            document.getElementById('dayReturn').textContent = `+${dayReturn.toLocaleString()}`;
+        }
+
+        function showRebalanceModal() {
+            alert('Rebalancing recommendations:\n\n• Reduce TSLA allocation by 2%\n• Increase tech sector exposure\n• Consider adding defensive positions');
+        }
+
+        function exportPortfolio() {
+            alert('Exporting portfolio data to CSV...');
+        }
+
+        function showAnalysisModal() {
+            alert('AI Analysis:\n\n✓ Portfolio shows strong momentum\n✓ Diversification score: 7.2/10\n⚠ High correlation with tech sector\n💡 Consider adding international exposure');
+        }
+
+        function viewHoldingDetails(symbol) {
+            const holding = portfolioData.find(h => h.symbol === symbol);
+            if (holding) {
+                alert(`${holding.symbol} Details:\n\nQuantity: ${holding.quantity}\nAvg Cost: ${holding.avgCost}\nCurrent Price: ${holding.currentPrice}\nTotal Return: ${holding.totalReturn >= 0 ? '+' : ''}${holding.totalReturn}%\nMarket Value: ${holding.marketValue.toLocaleString()}`);
+            }
+        }
+
+        // Handle order type change
+        document.getElementById('orderType').addEventListener('change', function() {
+            const limitPriceGroup = document.getElementById('limitPriceGroup');
+            limitPriceGroup.style.display = this.value === 'limit' ? 'block' : 'none';
+        });
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show loading initially
+            document.getElementById('loadingHoldings').style.display = 'block';
+            document.getElementById('holdingsTable').style.display = 'none';
+            
+            setTimeout(() => {
+                document.getElementById('loadingHoldings').style.display = 'none';
+                document.getElementById('holdingsTable').style.display = 'table';
+                
+                renderHoldings();
+                renderPerformanceMetrics();
+                renderRecentTrades();
+                createAllocationChart();
+                updateSummaryCards();
+            }, 1500);
+            
+            // Simulate real-time updates
+            setInterval(() => {
+                portfolioData.forEach(holding => {
+                    if (Math.random() > 0.8) { // 20% chance to update
+                        const oldPrice = holding.currentPrice;
+                        const change = (Math.random() - 0.5) * 2;
+                        holding.currentPrice = Math.max(0.01, holding.currentPrice + change);
+                        holding.marketValue = holding.quantity * holding.currentPrice;
+                        holding.dayChange = ((holding.currentPrice - oldPrice) / oldPrice) * 100;
+                        holding.totalReturn = ((holding.currentPrice - holding.avgCost) / holding.avgCost) * 100;
+                        
+                        // Add pulse animation to updated rows
+                        const row = document.querySelector(`tr[data-type="${holding.type}"]`);
+                        if (row) {
+                            row.classList.add('pulse');
+                            setTimeout(() => row.classList.remove('pulse'), 1000);
+                        }
+                    }
+                });
+                
+                if (Math.random() > 0.9) { // Occasionally update the display
+                    renderHoldings();
+                    updateSummaryCards();
+                }
+            }, 3000);
+        });
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(event) {
+            const modal = document.getElementById('tradeModal');
+            if (event.target === modal) {
+                closeModal('tradeModal');
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal('tradeModal');
+            }
+            if (e.ctrlKey && e.key === 'b') {
+                e.preventDefault();
+                showTradeModal('buy');
+            }
+            if (e.ctrlKey && e.key === 's') {
+                e.preventDefault();
+                showTradeModal('sell');
+            }
+        });
+    </script>
+</body>
+</html>

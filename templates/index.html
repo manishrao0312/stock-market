@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockAI Pro - Elite Market Intelligence</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #1a1f2e;
+            --bg-card: #252b3d;
+            --accent-primary: #00d4ff;
+            --accent-secondary: #7c3aed;
+            --accent-success: #10b981;
+            --accent-danger: #ef4444;
+            --accent-warning: #f59e0b;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(124, 58, 237, 0.1) 0%, transparent 50%);
+        }
+
+        .navbar {
+            background: rgba(26, 31, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent-primary);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 3rem 0;
+        }
+
+        .hero-title {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-section {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .search-form {
+            display: flex;
+            gap: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+        .search-btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.3);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .market-overview {
+            grid-column: span 3;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .market-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .positive { color: var(--accent-success); }
+        .negative { color: var(--accent-danger); }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .prediction-result {
+            grid-column: span 2;
+        }
+
+        .prediction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .ticker-display {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent-primary);
+        }
+
+        .prediction-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .metric-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+        }
+
+        .chart-container {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            height: 400px;
+            position: relative;
+        }
+
+        .risk-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .risk-low {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-success);
+            border: 1px solid var(--accent-success);
+        }
+
+        .risk-medium {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent-warning);
+            border: 1px solid var(--accent-warning);
+        }
+
+        .risk-high {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-danger);
+            border: 1px solid var(--accent-danger);
+        }
+
+        .trending-stocks {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .stock-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.3s ease;
+        }
+
+        .stock-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .stock-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stock-symbol {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .stock-name {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .stock-price {
+            text-align: right;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border: 1px solid;
+        }
+
+        .alert-danger {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--accent-danger);
+            color: var(--accent-danger);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color);
+            border-top: 4px solid var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .prediction-result {
+                grid-column: span 1;
+            }
+            
+            .market-overview {
+                grid-column: span 1;
+            }
+            
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .search-form {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i> StockAI Pro
+            </div>
+            <div class="nav-links">
+                <a href="http://127.0.0.1:5500/ai-ml/templates/index.html" class="nav-link active">Dashboard</a>
+                <a href="http://127.0.0.1:5500/ai-ml/templates/portfolio.html" class="nav-link">Portfolio</a>
+                <a href="http://127.0.0.1:5500/ai-ml/templates/watchlist.html" class="nav-link">Watchlist</a>
+                <a href="http://127.0.0.1:5500/ai-ml/templates/analytics.html" class="nav-link">Analytics</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero-section">
+            <h1 class="hero-title">AI-Powered Market Intelligence</h1>
+            <p class="hero-subtitle">Advanced machine learning predictions with real-time market analysis and professional-grade insights</p>
+        </div>
+
+        <div class="search-section">
+            <form class="search-form" onsubmit="predictStock(event)">
+                <input type="text" id="tickerInput" class="search-input" placeholder="Enter Stock Ticker (e.g., AAPL, TSLA, MSFT)" required>
+                <button type="submit" class="search-btn">
+                    <i class="fas fa-brain"></i>
+                    Analyze with AI
+                </button>
+            </form>
+        </div>
+
+        <div class="market-overview">
+            <h2 class="card-title">
+                <i class="fas fa-globe"></i>
+                Market Overview
+            </h2>
+            <div class="market-stats">
+                <div class="stat-card">
+                    <div class="stat-label">S&P 500</div>
+                    <div class="stat-value">4,567.89</div>
+                    <div class="stat-change positive">+1.24% <i class="fas fa-arrow-up"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">NASDAQ</div>
+                    <div class="stat-value">14,256.78</div>
+                    <div class="stat-change positive">+0.89% <i class="fas fa-arrow-up"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">DOW</div>
+                    <div class="stat-value">34,123.45</div>
+                    <div class="stat-change negative">-0.34% <i class="fas fa-arrow-down"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">VIX</div>
+                    <div class="stat-value">18.42</div>
+                    <div class="stat-change negative">-2.15% <i class="fas fa-arrow-down"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading" id="loadingSpinner">
+            <div class="spinner"></div>
+            <p>Analyzing market data with AI...</p>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card prediction-result" id="predictionResults" style="display: none;">
+                <div class="prediction-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-crystal-ball"></i>
+                        AI Prediction Results
+                    </h2>
+                    <div class="ticker-display" id="tickerDisplay"></div>
+                </div>
+                
+                <div class="prediction-grid" id="predictionGrid">
+                    <!-- Prediction metrics will be populated here -->
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="predictionChart"></canvas>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-fire"></i>
+                    Trending Stocks
+                </h2>
+                <div class="trending-stocks">
+                    <div class="stock-item">
+                        <div class="stock-info">
+                            <div class="stock-symbol">AAPL</div>
+                            <div class="stock-name">Apple Inc.</div>
+                        </div>
+                        <div class="stock-price">
+                            <div class="stat-value">$175.43</div>
+                            <div class="stat-change positive">+2.14%</div>
+                        </div>
+                    </div>
+                    <div class="stock-item">
+                        <div class="stock-info">
+                            <div class="stock-symbol">TSLA</div>
+                            <div class="stock-name">Tesla Inc.</div>
+                        </div>
+                        <div class="stock-price">
+                            <div class="stat-value">$245.67</div>
+                            <div class="stat-change negative">-1.23%</div>
+                        </div>
+                    </div>
+                    <div class="stock-item">
+                        <div class="stock-info">
+                            <div class="stock-symbol">MSFT</div>
+                            <div class="stock-name">Microsoft Corp.</div>
+                        </div>
+                        <div class="stock-price">
+                            <div class="stat-value">$378.92</div>
+                            <div class="stat-change positive">+0.87%</div>
+                        </div>
+                    </div>
+                    <div class="stock-item">
+                        <div class="stock-info">
+                            <div class="stock-symbol">GOOGL</div>
+                            <div class="stock-name">Alphabet Inc.</div>
+                        </div>
+                        <div class="stock-price">
+                            <div class="stat-value">$134.56</div>
+                            <div class="stat-change positive">+1.45%</div>
+                        </div>
+                    </div>
+                    <div class="stock-item">
+                        <div class="stock-info">
+                            <div class="stock-symbol">AMZN</div>
+                            <div class="stock-name">Amazon.com Inc.</div>
+                        </div>
+                        <div class="stock-price">
+                            <div class="stat-value">$142.83</div>
+                            <div class="stat-change negative">-0.92%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let predictionChart = null;
+
+        async function predictStock(event) {
+            event.preventDefault();
+            
+            const ticker = document.getElementById('tickerInput').value.toUpperCase();
+            const loading = document.getElementById('loadingSpinner');
+            const results = document.getElementById('predictionResults');
+            
+            // Show loading
+            loading.style.display = 'block';
+            results.style.display = 'none';
+            
+            // Simulate AI prediction (replace with actual API call)
+            setTimeout(() => {
+                const mockResult = generateMockPrediction(ticker);
+                displayPredictionResults(mockResult);
+                loading.style.display = 'none';
+                results.style.display = 'block';
+            }, 2000);
+        }
+
+        function generateMockPrediction(ticker) {
+            const models = ['Neural Network', 'Random Forest', 'Gradient Boost', 'LSTM', 'Transformer'];
+            const directions = ['Bullish', 'Bearish', 'Neutral'];
+            const riskLevels = ['Low', 'Medium', 'High'];
+            
+            const accuracy = 0.75 + Math.random() * 0.2;
+            const confidence = 0.6 + Math.random() * 0.35;
+            const direction = directions[Math.floor(Math.random() * directions.length)];
+            const riskLevel = riskLevels[Math.floor(Math.random() * riskLevels.length)];
+            
+            return {
+                ticker: ticker,
+                champion: models[Math.floor(Math.random() * models.length)],
+                accuracy: accuracy,
+                direction: direction,
+                confidence: confidence,
+                risk_level: riskLevel,
+                recommendation: direction === 'Bullish' ? 'BUY' : direction === 'Bearish' ? 'SELL' : 'HOLD',
+                features: generateMockFeatures()
+            };
+        }
+
+        function generateMockFeatures() {
+            const features = [
+                'RSI', 'MACD', 'Volume', 'Moving Avg', 'Bollinger Bands', 
+                'Stochastic', 'Williams %R', 'CCI', 'ADX', 'ATR'
+            ];
+            
+            return features.map(feature => ({
+                name: feature,
+                importance: Math.random()
+            })).sort((a, b) => b.importance - a.importance);
+        }
+
+        function displayPredictionResults(result) {
+            document.getElementById('tickerDisplay').textContent = result.ticker;
+            
+            const grid = document.getElementById('predictionGrid');
+            grid.innerHTML = `
+                <div class="metric-card">
+                    <div class="metric-value" style="color: var(--accent-primary);">${result.champion}</div>
+                    <div class="metric-label">Champion Model</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" style="color: var(--accent-success);">${(result.accuracy * 100).toFixed(1)}%</div>
+                    <div class="metric-label">Accuracy</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value ${result.direction === 'Bullish' ? 'positive' : result.direction === 'Bearish' ? 'negative' : ''}">${result.direction}</div>
+                    <div class="metric-label">Direction</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" style="color: var(--accent-warning);">${(result.confidence * 100).toFixed(1)}%</div>
+                    <div class="metric-label">Confidence</div>
+                </div>
+                <div class="metric-card">
+                    <div class="risk-indicator risk-${result.risk_level.toLowerCase()}">
+                        <i class="fas fa-shield-alt"></i>
+                        ${result.risk_level} Risk
+                    </div>
+                    <div class="metric-label">Risk Assessment</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" style="color: ${result.recommendation === 'BUY' ? 'var(--accent-success)' : result.recommendation === 'SELL' ? 'var(--accent-danger)' : 'var(--accent-warning)'};">${result.recommendation}</div>
+                    <div class="metric-label">Recommendation</div>
+                </div>
+            `;
+
+            createFeatureChart(result.features);
+        }
+
+        function createFeatureChart(features) {
+            const ctx = document.getElementById('predictionChart').getContext('2d');
+            
+            if (predictionChart) {
+                predictionChart.destroy();
+            }
+            
+            predictionChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: features.map(f => f.name),
+                    datasets: [{
+                        label: 'Feature Importance',
+                        data: features.map(f => f.importance),
+                        backgroundColor: features.map((_, i) => 
+                            `hsla(${200 + i * 20}, 70%, 60%, 0.8)`
+                        ),
+                        borderColor: features.map((_, i) => 
+                            `hsla(${200 + i * 20}, 70%, 60%, 1)`
+                        ),
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'AI Model Feature Importance',
+                            color: '#ffffff',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 1,
+                            ticks: {
+                                color: '#94a3b8',
+                                callback: function(value) {
+                                    return (value * 100).toFixed(0) + '%';
+                                }
+                            },
+                            grid: {
+                                color: '#334155'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#94a3b8'
+                            },
+                            grid: {
+                                color: '#334155'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Animate market stats on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const statValues = document.querySelectorAll('.stat-value');
+            statValues.forEach((stat, index) => {
+                stat.style.opacity = '0';
+                stat.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    stat.style.transition = 'all 0.6s ease';
+                    stat.style.opacity = '1';
+                    stat.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+        });
+
+        // Add real-time price updates simulation
+        setInterval(() => {
+            const priceElements = document.querySelectorAll('.stock-price .stat-value');
+            priceElements.forEach(element => {
+                if (Math.random() > 0.7) { // 30% chance to update
+                    element.classList.add('pulse');
+                    setTimeout(() => {
+                        element.classList.remove('pulse');
+                    }, 1000);
+                }
+            });
+        }, 3000);
+    </script>
+</body>
+</html>

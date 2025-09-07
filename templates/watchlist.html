@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockAI Pro - Smart Watchlist</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #1a1f2e;
+            --bg-card: #252b3d;
+            --accent-primary: #00d4ff;
+            --accent-secondary: #7c3aed;
+            --accent-success: #10b981;
+            --accent-danger: #ef4444;
+            --accent-warning: #f59e0b;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(0, 212, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(124, 58, 237, 0.1) 0%, transparent 50%);
+        }
+
+        .navbar {
+            background: rgba(26, 31, 46, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            color: var(--accent-primary);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding: 2rem 0;
+        }
+
+        .hero-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.125rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .watchlist-controls {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .controls-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .add-stock-form {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .form-input {
+            padding: 0.75rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+        .add-btn {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.3);
+        }
+
+        .watchlist-filters {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        .watchlist-main {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+        }
+
+        .watchlist-table-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .watchlist-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .watchlist-table th,
+        .watchlist-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .watchlist-table th {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .watchlist-table tr {
+            transition: all 0.3s ease;
+        }
+
+        .watchlist-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .stock-symbol {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--accent-primary);
+        }
+
+        .stock-name {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .price-cell {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .change-positive {
+            color: var(--accent-success);
+            background: rgba(16, 185, 129, 0.1);
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+        }
+
+        .change-negative {
+            color: var(--accent-danger);
+            background: rgba(239, 68, 68, 0.1);
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+        }
+
+        .ai-score {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .score-bullish {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--accent-success);
+            border: 1px solid var(--accent-success);
+        }
+
+        .score-bearish {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--accent-danger);
+            border: 1px solid var(--accent-danger);
+        }
+
+        .score-neutral {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--accent-warning);
+            border: 1px solid var(--accent-warning);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.5rem;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        .action-btn.danger:hover {
+            background: var(--accent-danger);
+            border-color: var(--accent-danger);
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .alert-item {
+            padding: 1rem;
+            background: var(--bg-card);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            border-left: 4px solid;
+        }
+
+        .alert-item.bullish {
+            border-color: var(--accent-success);
+        }
+
+        .alert-item.bearish {
+            border-color: var(--accent-danger);
+        }
+
+        .alert-item.neutral {
+            border-color: var(--accent-warning);
+        }
+
+        .alert-symbol {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .alert-message {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .performance-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .performance-item:last-child {
+            border-bottom: none;
+        }
+
+        .performance-metric {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .performance-value {
+            font-weight: 600;
+        }
+
+        .mini-chart {
+            height: 60px;
+            margin-top: 1rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--border-color);
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 768px) {
+            .watchlist-main {
+                grid-template-columns: 1fr;
+            }
+            
+            .add-stock-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .form-input {
+                min-width: auto;
+            }
+            
+            .watchlist-table {
+                font-size: 0.875rem;
+            }
+            
+            .watchlist-table th,
+            .watchlist-table td {
+                padding: 0.75rem 0.5rem;
+            }
+            
+            .hero-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i> StockAI Pro
+            </div>
+            <div class="nav-links">
+                <a href="http://127.0.0.1:5500/ai-ml/templates/index.html" class="nav-link">Dashboard</a>
+                <a href="http://127.0.0.1:5500/ai-ml/templates/portfolio.html" class="nav-link">Portfolio</a>
+                <a href="http://127.0.0.1:5500/ai-ml/templates/watchlist.html" class="nav-link active">Watchlist</a>
+                <a href="http://127.0.0.1:5500/ai-ml/templates/analytics.html" class="nav-link">Analytics</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="hero-section">
+            <h1 class="hero-title">Smart Watchlist</h1>
+            <p class="hero-subtitle">AI-powered stock monitoring with real-time alerts and intelligent insights</p>
+        </div>
+
+        <div class="watchlist-controls">
+            <div class="controls-header">
+                <h3>Add to Watchlist</h3>
+                <div class="watchlist-filters">
+                    <button class="filter-btn active" onclick="filterWatchlist('all')">All</button>
+                    <button class="filter-btn" onclick="filterWatchlist('bullish')">Bullish</button>
+                    <button class="filter-btn" onclick="filterWatchlist('bearish')">Bearish</button>
+                    <button class="filter-btn" onclick="filterWatchlist('alerts')">Alerts</button>
+                </div>
+            </div>
+            
+            <form class="add-stock-form" onsubmit="addToWatchlist(event)">
+                <input type="text" id="stockTicker" class="form-input" placeholder="Stock Ticker (e.g., AAPL)" required>
+                <input type="number" id="targetPrice" class="form-input" placeholder="Target Price ($)" step="0.01">
+                <select id="alertType" class="form-input">
+                    <option value="price_above">Price Above</option>
+                    <option value="price_below">Price Below</option>
+                    <option value="volume_spike">Volume Spike</option>
+                    <option value="ai_signal">AI Signal Change</option>
+                </select>
+                <button type="submit" class="add-btn">
+                    <i class="fas fa-plus"></i>
+                    Add Stock
+                </button>
+            </form>
+        </div>
+
+        <div class="watchlist-main">
+            <div class="watchlist-table-container">
+                <div class="table-header">
+                    <h2 class="card-title">
+                        <i class="fas fa-eye"></i>
+                        Your Watchlist
+                        <span id="watchlistCount" style="color: var(--accent-primary); font-size: 1rem;">(5)</span>
+                    </h2>
+                </div>
+
+                <div id="watchlistContent">
+                    <table class="watchlist-table">
+                        <thead>
+                            <tr>
+                                <th>Stock</th>
+                                <th>Price</th>
+                                <th>Change</th>
+                                <th>Volume</th>
+                                <th>AI Score</th>
+                                <th>Alerts</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="watchlistTableBody">
+                            <!-- Table content will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="card">
+                    <h3 class="card-title">
+                        <i class="fas fa-bell"></i>
+                        AI Alerts
+                    </h3>
+                    <div id="alertsContainer">
+                        <!-- Alerts will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">
+                        <i class="fas fa-chart-bar"></i>
+                        Performance Summary
+                    </h3>
+                    <div id="performanceSummary">
+                        <!-- Performance data will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3 class="card-title">
+                        <i class="fas fa-trending-up"></i>
+                        Market Sentiment
+                    </h3>
+                    <div class="mini-chart">
+                        <canvas id="sentimentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock data for watchlist
+        let watchlistData = [
+            {
+                symbol: 'AAPL',
+                name: 'Apple Inc.',
+                price: 175.43,
+                change: 3.67,
+                changePercent: 2.14,
+                volume: '52.3M',
+                aiScore: 'Bullish',
+                alerts: 1,
+                targetPrice: 180.00
+            },
+            {
+                symbol: 'TSLA',
+                name: 'Tesla Inc.',
+                price: 245.67,
+                change: -3.02,
+                changePercent: -1.23,
+                volume: '89.7M',
+                aiScore: 'Bearish',
+                alerts: 2,
+                targetPrice: 250.00
+            },
+            {
+                symbol: 'MSFT',
+                name: 'Microsoft Corp.',
+                price: 378.92,
+                change: 3.29,
+                changePercent: 0.87,
+                volume: '28.4M',
+                aiScore: 'Bullish',
+                alerts: 0,
+                targetPrice: 380.00
+            },
+            {
+                symbol: 'GOOGL',
+                name: 'Alphabet Inc.',
+                price: 134.56,
+                change: 1.93,
+                changePercent: 1.45,
+                volume: '31.2M',
+                aiScore: 'Neutral',
+                alerts: 1,
+                targetPrice: 140.00
+            },
+            {
+                symbol: 'NVDA',
+                name: 'NVIDIA Corp.',
+                price: 487.23,
+                change: -12.45,
+                changePercent: -2.49,
+                volume: '45.8M',
+                aiScore: 'Bearish',
+                alerts: 3,
+                targetPrice: 500.00
+            }
+        ];
+
+        let currentFilter = 'all';
+
+        function renderWatchlist() {
+            const tbody = document.getElementById('watchlistTableBody');
+            const filteredData = filterData();
+            
+            tbody.innerHTML = filteredData.map(stock => `
+                <tr data-symbol="${stock.symbol}" data-ai-score="${stock.aiScore.toLowerCase()}">
+                    <td>
+                        <div class="stock-symbol">${stock.symbol}</div>
+                        <div class="stock-name">${stock.name}</div>
+                    </td>
+                    <td class="price-cell">$${stock.price.toFixed(2)}</td>
+                    <td>
+                        <span class="${stock.change >= 0 ? 'change-positive' : 'change-negative'}">
+                            ${stock.change >= 0 ? '+' : ''}${stock.change.toFixed(2)} (${stock.changePercent >= 0 ? '+' : ''}${stock.changePercent.toFixed(2)}%)
+                        </span>
+                    </td>
+                    <td>${stock.volume}</td>
+                    <td>
+                        <div class="ai-score score-${stock.aiScore.toLowerCase()}">
+                            <i class="fas ${stock.aiScore === 'Bullish' ? 'fa-arrow-up' : stock.aiScore === 'Bearish' ? 'fa-arrow-down' : 'fa-minus'}"></i>
+                            ${stock.aiScore}
+                        </div>
+                    </td>
+                    <td>
+                        ${stock.alerts > 0 ? `<span class="change-negative"><i class="fas fa-bell"></i> ${stock.alerts}</span>` : '<span class="change-positive">None</span>'}
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn" onclick="viewDetails('${stock.symbol}')" title="View Details">
+                                <i class="fas fa-chart-line"></i>
+                            </button>
+                            <button class="action-btn" onclick="editAlerts('${stock.symbol}')" title="Edit Alerts">
+                                <i class="fas fa-bell"></i>
+                            </button>
+                            <button class="action-btn danger" onclick="removeFromWatchlist('${stock.symbol}')" title="Remove">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('watchlistCount').textContent = `(${filteredData.length})`;
+        }
+
+        function filterData() {
+            switch(currentFilter) {
+                case 'bullish':
+                    return watchlistData.filter(stock => stock.aiScore === 'Bullish');
+                case 'bearish':
+                    return watchlistData.filter(stock => stock.aiScore === 'Bearish');
+                case 'alerts':
+                    return watchlistData.filter(stock => stock.alerts > 0);
+                default:
+                    return watchlistData;
+            }
+        }
+
+        function filterWatchlist(filter) {
+            currentFilter = filter;
+            
+            // Update filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            renderWatchlist();
+        }
+
+        function addToWatchlist(event) {
+            event.preventDefault();
+            
+            const ticker = document.getElementById('stockTicker').value.toUpperCase();
+            const targetPrice = parseFloat(document.getElementById('targetPrice').value) || 0;
+            const alertType = document.getElementById('alertType').value;
+            
+            // Check if stock already exists
+            if (watchlistData.find(stock => stock.symbol === ticker)) {
+                alert('Stock is already in your watchlist!');
+                return;
+            }
+            
+            // Mock data for new stock
+            const newStock = {
+                symbol: ticker,
+                name: `${ticker} Corp.`,
+                price: 100 + Math.random() * 200,
+                change: (Math.random() - 0.5) * 10,
+                changePercent: (Math.random() - 0.5) * 5,
+                volume: `${Math.floor(Math.random() * 100)}M`,
+                aiScore: ['Bullish', 'Bearish', 'Neutral'][Math.floor(Math.random() * 3)],
+                alerts: Math.floor(Math.random() * 3),
+                targetPrice: targetPrice
+            };
+            
+            watchlistData.push(newStock);
+            renderWatchlist();
+            renderAlerts();
+            renderPerformanceSummary();
+            
+            // Reset form
+            document.getElementById('stockTicker').value = '';
+            document.getElementById('targetPrice').value = '';
+        }
+
+        function removeFromWatchlist(symbol) {
+            if (confirm(`Remove ${symbol} from watchlist?`)) {
+                watchlistData = watchlistData.filter(stock => stock.symbol !== symbol);
+                renderWatchlist();
+                renderAlerts();
+                renderPerformanceSummary();
+            }
+        }
+
+        function viewDetails(symbol) {
+            alert(`Opening detailed view for ${symbol}`);
+        }
+
+        function editAlerts(symbol) {
+            alert(`Edit alerts for ${symbol}`);
+        }
+
+        function renderAlerts() {
+            const container = document.getElementById('alertsContainer');
+            const alertsData = [
+                { symbol: 'TSLA', type: 'bearish', message: 'Price dropped below $250 target' },
+                { symbol: 'NVDA', type: 'bearish', message: 'AI model shows strong sell signal' },
+                { symbol: 'AAPL', type: 'bullish', message: 'Volume spike detected - 15% above average' },
+                { symbol: 'GOOGL', type: 'neutral', message: 'Approaching target price of $140' }
+            ];
+            
+            container.innerHTML = alertsData.map(alert => `
+                <div class="alert-item ${alert.type}">
+                    <div class="alert-symbol">${alert.symbol}</div>
+                    <div class="alert-message">${alert.message}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderPerformanceSummary() {
+            const container = document.getElementById('performanceSummary');
+            const totalStocks = watchlistData.length;
+            const bullishCount = watchlistData.filter(s => s.aiScore === 'Bullish').length;
+            const bearishCount = watchlistData.filter(s => s.aiScore === 'Bearish').length;
+            const avgChange = watchlistData.reduce((sum, s) => sum + s.changePercent, 0) / totalStocks;
+            
+            container.innerHTML = `
+                <div class="performance-item">
+                    <span class="performance-metric">Total Stocks</span>
+                    <span class="performance-value">${totalStocks}</span>
+                </div>
+                <div class="performance-item">
+                    <span class="performance-metric">Bullish Signals</span>
+                    <span class="performance-value positive">${bullishCount}</span>
+                </div>
+                <div class="performance-item">
+                    <span class="performance-metric">Bearish Signals</span>
+                    <span class="performance-value negative">${bearishCount}</span>
+                </div>
+                <div class="performance-item">
+                    <span class="performance-metric">Avg. Change</span>
+                    <span class="performance-value ${avgChange >= 0 ? 'positive' : 'negative'}">${avgChange >= 0 ? '+' : ''}${avgChange.toFixed(2)}%</span>
+                </div>
+            `;
+        }
+
+        function createSentimentChart() {
+            const ctx = document.getElementById('sentimentChart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Bullish', 'Neutral', 'Bearish'],
+                    datasets: [{
+                        data: [45, 30, 25],
+                        backgroundColor: [
+                            'var(--accent-success)',
+                            'var(--accent-warning)',
+                            'var(--accent-danger)'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#94a3b8',
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            renderWatchlist();
+            renderAlerts();
+            renderPerformanceSummary();
+            createSentimentChart();
+            
+            // Simulate real-time updates
+            setInterval(() => {
+                watchlistData.forEach(stock => {
+                    if (Math.random() > 0.8) { // 20% chance to update
+                        const oldPrice = stock.price;
+                        const change = (Math.random() - 0.5) * 2;
+                        stock.price = Math.max(0.01, stock.price + change);
+                        stock.change = stock.price - oldPrice + stock.change;
+                        stock.changePercent = (stock.change / (oldPrice - stock.change)) * 100;
+                        
+                        // Add pulse animation to updated rows
+                        const row = document.querySelector(`tr[data-symbol="${stock.symbol}"]`);
+                        if (row) {
+                            row.classList.add('pulse');
+                            setTimeout(() => row.classList.remove('pulse'), 1000);
+                        }
+                    }
+                });
+                
+                if (Math.random() > 0.9) { // Occasionally update the table
+                    renderWatchlist();
+                }
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
